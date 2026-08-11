@@ -1,20 +1,37 @@
-// Behavioral coverage of the given/when/then engine (@abendigo/living-docs),
-// run for real through this adapter's real registrar and real node:test —
-// not a fake registrar, not introspection of internals. Every scenario here
-// is written the way a real consumer would write one; if the engine's
-// fixture-building, results-threading, or assertion-aggregation logic ever
-// breaks, these fail on their own, the ordinary way, with no special
-// machinery required to notice.
+// Behavioral coverage of the given/when/then engine (@abendigo/living-docs).
+// Every scenario below is built so a *specific* engine guarantee has to hold
+// for it to pass — not generic arithmetic that happens to be routed through
+// given/when/then. A broken engine (wrong setup order, results not threaded
+// between actions, a cached/shared fixture) makes one of these fail on its
+// own, the ordinary way.
+//
+// Failure capture (aggregation, message content) is the one guarantee that
+// can't be proven by a passing scenario — it inherently requires inspecting
+// an actual failure. That part uses a fake registrar and node:test's own
+// assertions directly, same tool the engine's own predecessor test used and
+// for the same reason: this is checking the mechanism, not demonstrating
+// usage.
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
 import { given, when, feature } from './index.ts'
+import { createScenarioBuilders, type Registrar } from '@abendigo/living-docs'
 
 // --- setup factories ---
 
-const withValue = (n: number) => (fixture: { value: number }) => ({ ...fixture, value: n })
+const emptyLog = (fixture: object) => ({ ...fixture, log: '' })
+const append = (letter: string) => (fixture: { log: string }) => ({ ...fixture, log: fixture.log + letter })
+const withValue = (n: number) => (fixture: object) => ({ ...fixture, value: n })
+
+let independentRuns = 0
+const countedSetup = (fixture: object) => {
+  independentRuns += 1
+  return { ...fixture, run: independentRuns }
+}
 
 // --- assertion factories ---
 
-const resultIs = (expected: number) => ([result]: [number]) => {
-  if (result !== expected) throw new Error(`expected ${expected}, got ${result}`)
+const logIs = (expected: string) => ([log]: [string]) => {
+  if (log !== expected) throw new Error(`expected log "${expected}", got "${log}"`)
 }
 
 const resultsAre = (expected: number[]) => (results: number[]) => {
@@ -23,66 +40,104 @@ const resultsAre = (expected: number[]) => (results: number[]) => {
   }
 }
 
+const runCountIs = (expected: number) => ([run]: [number]) => {
+  if (run !== expected) {
+    throw new Error(`expected setup to have run for the ${expected}${expected === 1 ? 'st' : 'nd'} time (saw run #${run}) — is the fixture being cached/shared across scenarios instead of rebuilt?`)
+  }
+}
+
 // --- scenarios ---
 
-given(
-  ['the value is 3', withValue(3)],
-
-  when(
-    ['it is doubled', ({ value }: { value: number }) => value * 2],
-  ).then(
-    ['the result is 6', resultIs(6)],
-  ),
-
-  when(
-    ['it is negated', ({ value }: { value: number }) => -value],
-  ).then(
-    ['the result is -3', resultIs(-3)],
-  ),
-)
-
-given(
-  [
-    ['the value starts at 0', withValue(0)],
-    ['it is set to 5',        withValue(5)],
-  ],
-
-  when(
-    ['it is doubled', ({ value }: { value: number }) => value * 2],
-  ).then(
-    ['the result is 10', resultIs(10)],
-  ),
-)
-
-given(
-  ['the value is 3', withValue(3)],
-
-  when(
-    ['it is doubled', ({ value }: { value: number }) => value * 2],
-    ['it is negated', ({ value }: { value: number }) => -value],
-  ).then(
-    ['the results are 6 and -3', resultsAre([6, -3])],
-  ),
-)
-
-feature('checkout total', [
-  'The total is the sum of item prices, before any discount is applied.',
+feature('given/when/then engine guarantees', [
+  "These aren't examples of how to use the library — each scenario only passes if a specific engine guarantee actually holds.",
 ], () => {
   given(
-    ['the cart has one item at 10', withValue(10)],
+    [
+      ['the log starts empty', emptyLog],
+      ['"a" is appended',      append('a')],
+      ['"b" is appended',      append('b')],
+    ],
     when(
-      ['the total is computed', ({ value }: { value: number }) => value],
+      ['the log is read', ({ log }: { log: string }) => log],
     ).then(
-      ['the total is 10', resultIs(10)],
+      ['setup steps ran in the order given — "ab", not "ba" or just "b"', logIs('ab')],
     ),
   )
 
   given(
-    ['the cart has one item at 25', withValue(25)],
+    ['the value is 3', withValue(3)],
     when(
-      ['the total is computed', ({ value }: { value: number }) => value],
+      ['it is doubled',                      ({ value }: { value: number }) => value * 2],
+      ['the previous result is incremented', (_fixture: unknown, results: number[]) => results[0] + 1],
     ).then(
-      ['the total is 25', resultIs(25)],
+      ["the second action saw the first action's result — 6, then 7", resultsAre([6, 7])],
     ),
   )
+
+  given(
+    ['the setup runs independently per scenario', countedSetup],
+    when(
+      ['the run count is read', ({ run }: { run: number }) => run],
+    ).then(
+      ['this scenario saw run 1', runCountIs(1)],
+    ),
+    when(
+      ['the run count is read again', ({ run }: { run: number }) => run],
+    ).then(
+      ['this scenario saw run 2, not a cached run 1', runCountIs(2)],
+    ),
+  )
+})
+
+// --- failure capture ---
+
+function createFakeRegistrar() {
+  const tests: { name: string; run: () => Promise<void> }[] = []
+  const registrar: Registrar = {
+    registerTest(name, _meta, fn) {
+      tests.push({ name, run: () => Promise.resolve(fn()) })
+    },
+    registerGroup(_name, fn) {
+      fn()
+    },
+  }
+  return { registrar, tests }
+}
+
+describe('failure capture', () => {
+  test('a failing assertion rejects with its own label and the underlying error', async () => {
+    const { registrar, tests } = createFakeRegistrar()
+    const { given, when } = createScenarioBuilders(registrar)
+
+    given(
+      ['the value is 3', (f: any) => ({ ...f, value: 3 })],
+      when(
+        ['it is doubled', ({ value }: any) => value * 2],
+      ).then(
+        ['the result is 7', ([r]: any) => { if (r !== 7) throw new Error(`expected 7, got ${r}`) }],
+      ),
+    )
+
+    await assert.rejects(tests[0].run(), /"the result is 7" failed: expected 7, got 6$/)
+  })
+
+  test('multiple then() assertions all run, and only the failing ones surface', async () => {
+    const { registrar, tests } = createFakeRegistrar()
+    const { given, when } = createScenarioBuilders(registrar)
+
+    given(
+      ['the value is 3', (f: any) => ({ ...f, value: 3 })],
+      when(
+        ['it is doubled', ({ value }: any) => value * 2],
+      ).then(
+        ['the result is 6', ([r]: any) => { if (r !== 6) throw new Error('should not appear') }],
+        ['the result is also 7', ([r]: any) => { if (r !== 7) throw new Error('should appear') }],
+      ),
+    )
+
+    const failure: Error = await tests[0].run().catch((e: Error) => e)
+    assert.ok(failure instanceof Error)
+    assert.match(failure.message, /"the result is also 7" failed: should appear/)
+    assert.doesNotMatch(failure.message, /"the result is 6"/)
+  })
 })
