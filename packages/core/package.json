@@ -1,0 +1,65 @@
+{
+  "name": "@abendigo/living-docs",
+  "version": "0.1.0",
+  "description": "The runner-agnostic core of living documentation: given/when/then scenario builders, the canonical structured-results format, and the HTML generator that turns a test run into a report that can't go stale. Bind it to a real test runner via an adapter, e.g. @abendigo/vitest-living-docs.",
+  "keywords": [
+    "testing",
+    "test",
+    "given-when-then",
+    "specification",
+    "living-documentation",
+    "documentation",
+    "docs"
+  ],
+  "license": "MIT",
+  "author": "Mark Oosterveld <mark@oosterveld.org>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abendigo/living-documentation.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/abendigo/living-documentation#readme",
+  "bugs": {
+    "url": "https://github.com/abendigo/living-documentation/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "source": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "source": "./src/eslint.ts",
+      "import": "./dist/eslint.js"
+    },
+    "./generate": "./bin/generate.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "living-docs": "bin/generate.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "eslint": "^10.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "@abendigo/node-living-docs",
+  "version": "0.1.0",
+  "description": "Living documentation for node:test: write given/when/then test scenarios, get a report generated from tests that actually ran.",
+  "keywords": [
+    "node:test",
+    "bdd",
+    "testing",
+    "test",
+    "given-when-then",
+    "specification",
+    "living-documentation",
+    "documentation",
+    "docs",
+    "reporter"
+  ],
+  "license": "MIT",
+  "author": "Mark Oosterveld <mark@oosterveld.org>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abendigo/living-documentation.git",
+    "directory": "packages/node"
+  },
+  "homepage": "https://github.com/abendigo/living-documentation#readme",
+  "bugs": {
+    "url": "https://github.com/abendigo/living-documentation/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "source": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./reporter": {
+      "types": "./dist/reporter.d.ts",
+      "source": "./src/reporter.ts",
+      "import": "./dist/reporter.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "source": "./src/eslint.ts",
+      "import": "./dist/eslint.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "node-living-docs": "bin/generate.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "node --experimental-strip-types --test src/**/*.test.ts",
+    "test:report": "npm run build && node --experimental-strip-types --test --test-reporter=./dist/reporter.js --test-reporter-destination=stdout src/**/*.test.ts"
+  },
+  "dependencies": {
+    "@abendigo/living-docs": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}

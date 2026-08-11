@@ -1,0 +1,7 @@
+node_modules/
+dist/
+living-docs/
+ctrf/
+coverage/
+*.log
+.DS_Store

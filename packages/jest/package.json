@@ -1,0 +1,84 @@
+{
+  "name": "@abendigo/jest-living-docs",
+  "version": "0.1.0",
+  "description": "Living documentation for Jest: write given/when/then test scenarios, get a report generated from tests that actually ran.",
+  "keywords": [
+    "jest",
+    "bdd",
+    "testing",
+    "test",
+    "given-when-then",
+    "specification",
+    "living-documentation",
+    "documentation",
+    "docs",
+    "reporter"
+  ],
+  "license": "MIT",
+  "author": "Mark Oosterveld <mark@oosterveld.org>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abendigo/living-documentation.git",
+    "directory": "packages/jest"
+  },
+  "homepage": "https://github.com/abendigo/living-documentation#readme",
+  "bugs": {
+    "url": "https://github.com/abendigo/living-documentation/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "source": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./reporter": {
+      "types": "./dist/reporter.d.ts",
+      "source": "./src/reporter.ts",
+      "import": "./dist/reporter.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "source": "./src/eslint.ts",
+      "import": "./dist/eslint.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "jest-living-docs": "bin/generate.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests",
+    "test:report": "npm run build && NODE_OPTIONS=--experimental-vm-modules jest --config jest.report.config.cjs && jest-living-docs"
+  },
+  "dependencies": {
+    "@abendigo/living-docs": "*",
+    "@jest/globals": ">=28.0.0"
+  },
+  "peerDependencies": {
+    "jest": ">=28.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.0",
+    "@babel/preset-env": "^7.24.0",
+    "@babel/preset-typescript": "^7.24.0",
+    "@types/node": "^22.0.0",
+    "babel-jest": "^30.0.0",
+    "jest": "^30.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}

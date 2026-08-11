@@ -1,0 +1,16 @@
+{
+  "name": "living-documentation",
+  "private": true,
+  "description": "Runner-agnostic living documentation from given/when/then tests, plus adapters for each test runner.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/vitest && npm run build --workspace=packages/node && npm run build --workspace=packages/jest",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
