@@ -26,8 +26,17 @@ export interface WhenFn {
 
 // --- builders ---
 
+// Plain field + assignment, not constructor-parameter-property shorthand:
+// the latter isn't erasable syntax (it has runtime behavior beyond a type
+// annotation), so Node's own type-stripping rejects it outright — and this
+// package's whole point is to run as plain TypeScript source, no build step
+// required, under any runner that can do the same.
 class WhenBuilder<F, R extends unknown[]> {
-  constructor(private readonly actions: ActionTuple<F, unknown>[]) {}
+  private readonly actions: ActionTuple<F, unknown>[]
+
+  constructor(actions: ActionTuple<F, unknown>[]) {
+    this.actions = actions
+  }
 
   then(...assertions: AssertionTuple<F, R>[]): ScenarioBuilder<F> {
     return new ScenarioBuilder(this.actions, assertions as AssertionTuple<F, unknown[]>[])
@@ -35,10 +44,13 @@ class WhenBuilder<F, R extends unknown[]> {
 }
 
 class ScenarioBuilder<F> {
-  constructor(
-    readonly actions: ActionTuple<F, unknown>[],
-    readonly assertions: AssertionTuple<F, unknown[]>[]
-  ) {}
+  readonly actions: ActionTuple<F, unknown>[]
+  readonly assertions: AssertionTuple<F, unknown[]>[]
+
+  constructor(actions: ActionTuple<F, unknown>[], assertions: AssertionTuple<F, unknown[]>[]) {
+    this.actions = actions
+    this.assertions = assertions
+  }
 }
 
 /**

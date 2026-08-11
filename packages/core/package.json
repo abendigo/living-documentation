@@ -1,7 +1,7 @@
 {
   "name": "@abendigo/living-docs",
   "version": "0.1.0",
-  "description": "The runner-agnostic core of living documentation: given/when/then scenario builders, the canonical structured-results format, and the HTML generator that turns a test run into a report that can't go stale. Bind it to a real test runner via an adapter, e.g. @abendigo/vitest-living-docs.",
+  "description": "The runner-agnostic core of living documentation: given/when/then scenario builders, the structured-results format, and the HTML generator that turns a test run into a report that can't go stale. Bind it to a real test runner via an adapter, e.g. @abendigo/vitest-living-docs.",
   "keywords": [
     "testing",
     "test",
@@ -53,13 +53,11 @@
   },
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch",
-    "test": "vitest run"
+    "dev": "tsup --watch"
   },
   "devDependencies": {
     "eslint": "^10.2.0",
     "tsup": "^8.0.0",
-    "typescript": "^5.0.0",
-    "vitest": "^4.0.0"
+    "typescript": "^5.0.0"
   }
 }

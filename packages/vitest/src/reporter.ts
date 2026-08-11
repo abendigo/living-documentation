@@ -22,7 +22,11 @@ interface Structure {
  * @abendigo/living-docs) never has to know it came from Vitest.
  */
 export class LivingDocsReporter implements Reporter {
-  constructor(private readonly options: LivingDocsReporterOptions = {}) {}
+  private readonly options: LivingDocsReporterOptions
+
+  constructor(options: LivingDocsReporterOptions = {}) {
+    this.options = options
+  }
 
   onTestRunEnd(testModules: readonly TestModule[]): void {
     const results: Results = {
