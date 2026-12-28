@@ -37,13 +37,11 @@ const withUser = (key, { email }) => async (fixture) => {
 }
 
 // Assertion factories — named, specific
-const returnsTrip = (title) => (_fixture, results) => {
-  const trip = results[0]
+const returnsTrip = (title) => ([trip]) => {
   if (trip.title !== title) throw new Error(`Expected '${title}', got '${trip.title}'`)
 }
 
-const tripIsOpen = (_fixture, results) => {
-  const trip = results[0]
+const tripIsOpen = ([trip]) => {
   if (trip.status !== 'open') throw new Error(`Expected status 'open', got '${trip.status}'`)
 }
 
@@ -63,9 +61,12 @@ given(
 This produces a single Vitest test named:
 
 ```
-an owner exists / they create a trip / the trip title is Sunset Cruise
-an owner exists / they create a trip / the trip status is open
+an owner exists / they create a trip / the trip title is Sunset Cruise / the trip status is open
 ```
+
+Every assertion runs even if an earlier one fails, and the failures are reported together.
+
+Assertions are called with `(results, fixture)`. `results` is an array with one entry per `when` action. It comes first because most assertions don't need the fixture.
 
 ### Multiple scenarios from one setup
 
